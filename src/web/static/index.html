@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Port Scanner</title>
+    <style>
+        body {font-family: Arial, Helvetica, sans-serif; margin: 20px;}
+        input, button {margin: 5px;}
+        #log {white-space: pre-wrap; background:#f5f5f5; padding:10px; border:1px solid #ddd; height:300px; overflow:auto;}
+    </style>
+</head>
+<body>
+<h2>Local Port Scanner</h2>
+<label>Host: <input id="host" type="text" value="127.0.0.1" /></label><br/>
+<button onclick="startScan()">Start Scan</button>
+<button onclick="resetLog()">Clear Log</button>
+<pre id="log"></pre>
+
+<script>
+const logEl = document.getElementById('log');
+function log(msg){logEl.textContent += msg + '\n';}
+function resetLog(){logEl.textContent='';}
+async function startScan(){
+  const host = document.getElementById('host').value.trim();
+  log('🔎 Scanning host: ' + host);
+  try{
+    const startResp = await fetch('/api/scan/start', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({host})});
+    const startData = await startResp.json();
+    const openPorts = startData.open_ports;
+    log('✅ Open ports: ' + openPorts.join(', '));
+    if(openPorts.length===0){log('No open ports, done.');return;}
+    const probeResp = await fetch('/api/probe', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({host, open_ports:openPorts})});
+    const probeData = await probeResp.json();
+    log('🔍 Probe results:');
+    probeData.forEach(p=>log(JSON.stringify(p)));
+    const analyzeResp = await fetch('/api/analyze', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({probe_results:probeData})});
+    const analysis = await analyzeResp.json();
+    log('🧠 AI Analysis:\n' + analysis.analysis);
+  }catch(e){log('❌ Error: ' + e.message);}
+}
+</script>
+</body>
+</html>

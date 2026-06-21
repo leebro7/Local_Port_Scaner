@@ -1,0 +1,15 @@
+- name: DeepSeek
+  url: https://chat.deepseek.com
+  emoji: "🐳"
+- name: Z.AI
+  url: https://z.ai
+  emoji: "🧠"
+- name: ChatGPT
+  url: https://chatgpt.com
+  emoji: "💬"
+- name: Nodeloc
+  url: https://nodeloc.com
+  emoji: "🌐"
+- name: Github
+  url: https://github.com
+  emoji: "🧑‍💻"
